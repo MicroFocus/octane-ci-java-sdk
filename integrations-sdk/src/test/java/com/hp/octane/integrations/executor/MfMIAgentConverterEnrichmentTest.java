@@ -23,6 +23,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -33,97 +35,98 @@ public class MfMIAgentConverterEnrichmentTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private static final String RUNS_RESPONSE = "{\n" +
-            "  \"data\": [\n" +
-            "    {\n" +
-            "      \"type\": \"run\",\n" +
-            "      \"workspace_id\": 2001,\n" +
-            "      \"name\": \"tsMIAgent\",\n" +
-            "      \"test_name\": \"Login flow\",\n" +
-            "      \"order_in_suite_run\": 1,\n" +
-            "      \"duration\": null,\n" +
-            "      \"id\": \"1042\",\n" +
-            "      \"subtype\": \"run_manual\",\n" +
-            "      \"au_tester_configuration\": {\n" +
-            "        \"browser\": {\"BROWSER_NAME\": \"Google Chrome\", \"BROWSER_LOCALE\": \"en-US\"},\n" +
-            "        \"agent\": {\"MAX_FAILURES\": 3, \"MAX_NUMBER_OF_STEPS\": 100, \"BROWSER_USE_RUN_TIMEOUT\": 2700}\n" +
-            "      },\n" +
-            "      \"has_attachments\": false,\n" +
-            "      \"parent_suite\": {\"type\": \"run_suite\", \"id\": \"5001\", \"name\": \"tsMIAgent\"},\n" +
-            "      \"run_steps\": {\n" +
-            "        \"total_count\": 1,\n" +
-            "        \"data\": [\n" +
-            "          {\n" +
-            "            \"type\": \"run_step\",\n" +
-            "            \"id\": \"s1\",\n" +
-            "            \"result\": null,\n" +
-            "            \"attachments\": {\"total_count\": 0, \"data\": []},\n" +
-            "            \"index_in_report\": \"1\",\n" +
-            "            \"index_in_script\": 0,\n" +
-            "            \"description\": \"Open login page\",\n" +
-            "            \"actual\": null,\n" +
-            "            \"activity_level\": 0,\n" +
-            "            \"from_call_to_test\": false,\n" +
-            "            \"step_type\": {\"type\": \"list_node\", \"id\": \"list_node.manual_test_run_step_type.normal\", \"name\": \"Normal\"},\n" +
-            "            \"run\": {\"type\": \"run_manual\", \"id\": \"1042\", \"name\": \"tsMIAgent\", \"activity_level\": 0}\n" +
-            "          }\n" +
-            "        ]\n" +
-            "      },\n" +
-            "      \"test\": {\"type\": \"test_manual\", \"id\": \"9001\", \"name\": \"Login flow\", \"subtype\": \"test_manual\", \"activity_level\": 0},\n" +
-            "      \"native_status\": {\"type\": \"list_node\", \"id\": \"list_node.run_native_status.not_completed\", \"name\": \"In Progress\"},\n" +
-            "      \"run_by\": {\"type\": \"workspace_user\", \"id\": \"1001\", \"workspace_id\": 2001, \"full_name\": \"sa@nga\", \"activity_level\": 0}\n" +
-            "    },\n" +
-            "    {\n" +
-            "      \"type\": \"run\",\n" +
-            "      \"workspace_id\": 2001,\n" +
-            "      \"name\": \"tsMIAgent\",\n" +
-            "      \"test_name\": \"Checkout flow\",\n" +
-            "      \"order_in_suite_run\": 2,\n" +
-            "      \"duration\": null,\n" +
-            "      \"id\": \"1043\",\n" +
-            "      \"subtype\": \"run_manual\",\n" +
-            "      \"has_attachments\": false,\n" +
-            "      \"parent_suite\": {\"type\": \"run_suite\", \"id\": \"5001\", \"name\": \"tsMIAgent\"},\n" +
-            "      \"run_steps\": {\n" +
-            "        \"total_count\": 2,\n" +
-            "        \"data\": [\n" +
-            "          {\n" +
-            "            \"type\": \"run_step\",\n" +
-            "            \"id\": \"s2\",\n" +
-            "            \"result\": null,\n" +
-            "            \"attachments\": {\"total_count\": 0, \"data\": []},\n" +
-            "            \"index_in_report\": \"1\",\n" +
-            "            \"index_in_script\": 0,\n" +
-            "            \"description\": \"Add item\",\n" +
-            "            \"actual\": null,\n" +
-            "            \"activity_level\": 0,\n" +
-            "            \"from_call_to_test\": false,\n" +
-            "            \"step_type\": {\"type\": \"list_node\", \"id\": \"list_node.manual_test_run_step_type.normal\", \"name\": \"Normal\"},\n" +
-            "            \"run\": {\"type\": \"run_manual\", \"id\": \"1043\", \"name\": \"tsMIAgent\", \"activity_level\": 0}\n" +
-            "          },\n" +
-            "          {\n" +
-            "            \"type\": \"run_step\",\n" +
-            "            \"id\": \"s3\",\n" +
-            "            \"result\": null,\n" +
-            "            \"attachments\": {\"total_count\": 0, \"data\": []},\n" +
-            "            \"index_in_report\": \"2\",\n" +
-            "            \"index_in_script\": 1,\n" +
-            "            \"description\": \"Verify total\",\n" +
-            "            \"actual\": null,\n" +
-            "            \"activity_level\": 0,\n" +
-            "            \"from_call_to_test\": false,\n" +
-            "            \"step_type\": {\"type\": \"list_node\", \"id\": \"list_node.manual_test_run_step_type.validate\", \"name\": \"Validate\"},\n" +
-            "            \"run\": {\"type\": \"run_manual\", \"id\": \"1043\", \"name\": \"tsMIAgent\", \"activity_level\": 0}\n" +
-            "          }\n" +
-            "        ]\n" +
-            "      },\n" +
-            "      \"test\": {\"type\": \"test_manual\", \"id\": \"9002\", \"name\": \"Checkout flow\", \"subtype\": \"test_manual\", \"activity_level\": 0},\n" +
-            "      \"native_status\": {\"type\": \"list_node\", \"id\": \"list_node.run_native_status.not_completed\", \"name\": \"In Progress\"},\n" +
-            "      \"run_by\": {\"type\": \"workspace_user\", \"id\": \"1001\", \"workspace_id\": 2001, \"full_name\": \"sa@nga\", \"activity_level\": 0}\n" +
-            "    }\n" +
-            "  ],\n" +
-            "  \"total_count\": 2\n" +
-            "}";
+    private static final String RUNS_RESPONSE = """
+            {
+              "data": [
+                {
+                  "type": "run",
+                  "workspace_id": 2001,
+                  "name": "tsMIAgent",
+                  "test_name": "Login flow",
+                  "order_in_suite_run": 1,
+                  "duration": null,
+                  "id": "1042",
+                  "subtype": "run_manual",
+                  "au_tester_configuration": {
+                    "browser": {"BROWSER_NAME": "Google Chrome", "BROWSER_LOCALE": "en-US"},
+                    "agent": {"MAX_FAILURES": 3, "MAX_NUMBER_OF_STEPS": 100, "BROWSER_USE_RUN_TIMEOUT": 2700}
+                  },
+                  "has_attachments": false,
+                  "parent_suite": {"type": "run_suite", "id": "5001", "name": "tsMIAgent"},
+                  "run_steps": {
+                    "total_count": 1,
+                    "data": [
+                      {
+                        "type": "run_step",
+                        "id": "s1",
+                        "result": null,
+                        "attachments": {"total_count": 0, "data": []},
+                        "index_in_report": "1",
+                        "index_in_script": 0,
+                        "description": "Open login page",
+                        "actual": null,
+                        "activity_level": 0,
+                        "from_call_to_test": false,
+                        "step_type": {"type": "list_node", "id": "list_node.manual_test_run_step_type.normal", "name": "Normal"},
+                        "run": {"type": "run_manual", "id": "1042", "name": "tsMIAgent", "activity_level": 0}
+                      }
+                    ]
+                  },
+                  "test": {"type": "test_manual", "id": "9001", "name": "Login flow", "subtype": "test_manual", "activity_level": 0},
+                  "native_status": {"type": "list_node", "id": "list_node.run_native_status.not_completed", "name": "In Progress"},
+                  "run_by": {"type": "workspace_user", "id": "1001", "workspace_id": 2001, "full_name": "sa@nga", "activity_level": 0}
+                },
+                {
+                  "type": "run",
+                  "workspace_id": 2001,
+                  "name": "tsMIAgent",
+                  "test_name": "Checkout flow",
+                  "order_in_suite_run": 2,
+                  "duration": null,
+                  "id": "1043",
+                  "subtype": "run_manual",
+                  "has_attachments": false,
+                  "parent_suite": {"type": "run_suite", "id": "5001", "name": "tsMIAgent"},
+                  "run_steps": {
+                    "total_count": 2,
+                    "data": [
+                      {
+                        "type": "run_step",
+                        "id": "s2",
+                        "result": null,
+                        "attachments": {"total_count": 0, "data": []},
+                        "index_in_report": "1",
+                        "index_in_script": 0,
+                        "description": "Add item",
+                        "actual": null,
+                        "activity_level": 0,
+                        "from_call_to_test": false,
+                        "step_type": {"type": "list_node", "id": "list_node.manual_test_run_step_type.normal", "name": "Normal"},
+                        "run": {"type": "run_manual", "id": "1043", "name": "tsMIAgent", "activity_level": 0}
+                      },
+                      {
+                        "type": "run_step",
+                        "id": "s3",
+                        "result": null,
+                        "attachments": {"total_count": 0, "data": []},
+                        "index_in_report": "2",
+                        "index_in_script": 1,
+                        "description": "Verify total",
+                        "actual": null,
+                        "activity_level": 0,
+                        "from_call_to_test": false,
+                        "step_type": {"type": "list_node", "id": "list_node.manual_test_run_step_type.validate", "name": "Validate"},
+                        "run": {"type": "run_manual", "id": "1043", "name": "tsMIAgent", "activity_level": 0}
+                      }
+                    ]
+                  },
+                  "test": {"type": "test_manual", "id": "9002", "name": "Checkout flow", "subtype": "test_manual", "activity_level": 0},
+                  "native_status": {"type": "list_node", "id": "list_node.run_native_status.not_completed", "name": "In Progress"},
+                  "run_by": {"type": "workspace_user", "id": "1001", "workspace_id": 2001, "full_name": "sa@nga", "activity_level": 0}
+                }
+              ],
+              "total_count": 2
+            }""";
 
     private static final String METADATA_WITH_AU = "{\"data\":[{\"name\":\"au_tester_configuration\",\"entity_name\":\"run\"}]}";
     private static final String METADATA_WITHOUT_AU = "{\"data\":[]}";
@@ -155,8 +158,9 @@ public class MfMIAgentConverterEnrichmentTest {
         }
     }
 
-    @Test
-    public void enrichTestsData_happyPath() throws Exception {
+    @ParameterizedTest
+    @ValueSource(ints = {200, 201})
+    public void enrichTestsData_happyPath(int runsStatus) throws Exception {
         TestToRunData test1 = new TestToRunData().setTestName("Login flow").addParameters("runId", "1042");
         TestToRunData test2 = new TestToRunData().setTestName("Checkout flow").addParameters("runId", "1043");
         List<TestToRunData> tests = Arrays.asList(test1, test2);
@@ -168,7 +172,7 @@ public class MfMIAgentConverterEnrichmentTest {
         expect(mockConfigService.getConfiguration()).andReturn(realConfig).anyTimes();
         expect(mockRestService.obtainOctaneRestClient()).andReturn(mockRestClient).anyTimes();
         expect(mockRestClient.execute(anyObject())).andReturn(mockResponse(200, METADATA_WITH_AU));
-        expect(mockRestClient.execute(anyObject())).andReturn(mockResponse(200, RUNS_RESPONSE));
+        expect(mockRestClient.execute(anyObject())).andReturn(mockResponse(runsStatus, RUNS_RESPONSE));
         replay(mockClient, mockRestClient, mockRestService, mockConfigService);
         sdkClientsMap.put(realConfig, mockClient);
 
@@ -201,8 +205,9 @@ public class MfMIAgentConverterEnrichmentTest {
         Assertions.assertEquals("Validate", run2.path("run_steps").path("data").get(1).path("step_type").path("name").asText());
     }
 
-    @Test
-    public void enrichTestsData_fallbackWhenNoAuConfig() throws Exception {
+    @ParameterizedTest
+    @ValueSource(ints = {200, 201})
+    public void enrichTestsData_fallbackWhenNoAuConfig(int runsStatus) throws Exception {
         TestToRunData test = new TestToRunData().setTestName("T1").addParameters("runId", "1042");
         String legacyRuns = "{\"data\":[{\"type\":\"run\",\"workspace_id\":2001,\"name\":\"tsMIAgent\",\"id\":\"1042\",\"test_name\":\"T1\",\"subtype\":\"run_manual\",\"order_in_suite_run\":1,\"duration\":null,\"has_attachments\":false,\"parent_suite\":{\"type\":\"run_suite\",\"id\":\"5001\",\"name\":\"tsMIAgent\"},\"run_steps\":{\"total_count\":0,\"data\":[]},\"test\":{\"type\":\"test_manual\",\"id\":\"9101\",\"name\":\"T1\",\"subtype\":\"test_manual\",\"activity_level\":0},\"native_status\":{\"type\":\"list_node\",\"id\":\"list_node.run_native_status.not_completed\",\"name\":\"In Progress\"},\"run_by\":{\"type\":\"workspace_user\",\"id\":\"1001\",\"workspace_id\":2001,\"full_name\":\"sa@nga\",\"activity_level\":0}}],\"total_count\":1}";
 
@@ -213,7 +218,7 @@ public class MfMIAgentConverterEnrichmentTest {
         expect(mockConfigService.getConfiguration()).andReturn(realConfig).anyTimes();
         expect(mockRestService.obtainOctaneRestClient()).andReturn(mockRestClient).anyTimes();
         expect(mockRestClient.execute(anyObject())).andReturn(mockResponse(200, METADATA_WITHOUT_AU));
-        expect(mockRestClient.execute(anyObject())).andReturn(mockResponse(200, legacyRuns));
+        expect(mockRestClient.execute(anyObject())).andReturn(mockResponse(runsStatus, legacyRuns));
         replay(mockClient, mockRestClient, mockRestService, mockConfigService);
         sdkClientsMap.put(realConfig, mockClient);
 
